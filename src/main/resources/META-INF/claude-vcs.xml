@@ -1,0 +1,5 @@
+<!-- Intentionally empty: exists only so the optional dependency on the
+     2026.3+ "Version Control" plugin (com.intellij.platform.vcs) can be
+     declared. See the comment next to it in plugin.xml. -->
+<idea-plugin>
+</idea-plugin>

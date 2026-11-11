@@ -5,6 +5,7 @@ import com.claudecode.session.SessionListener
 import com.claudecode.settings.ClaudeSettings
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.ui.components.JBScrollPane
@@ -2335,7 +2336,7 @@ class SessionPanel(
     private fun openFileInEditor(path: String) {
         ApplicationManager.getApplication().invokeLater {
             val vf = LocalFileSystem.getInstance().refreshAndFindFileByPath(path) ?: return@invokeLater
-            FileEditorManager.getInstance(project).openFile(vf, true)
+            OpenFileDescriptor(project, vf).navigate(true)
         }
     }
 
@@ -2701,10 +2702,10 @@ class SessionPanel(
                     com.intellij.openapi.vcs.changes.actions.diff.ShowDiffAction.showDiffForChange(project, listOf(change))
                 } else {
                     // No VCS change detected, just open the file
-                    FileEditorManager.getInstance(project).openFile(vf, true)
+                    OpenFileDescriptor(project, vf).navigate(true)
                 }
             } catch (e: Exception) {
-                FileEditorManager.getInstance(project).openFile(vf, true)
+                OpenFileDescriptor(project, vf).navigate(true)
             }
         }
     }

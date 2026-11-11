@@ -1,6 +1,6 @@
 package com.claudecode.memory
 
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
@@ -145,7 +145,7 @@ class ClaudeMemoryDialog(
         val file = currentScope.file(projectBasePath)
         val vf = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file)
         if (vf != null) {
-            FileEditorManager.getInstance(project).openFile(vf, true)
+            OpenFileDescriptor(project, vf).navigate(true)
             close(OK_EXIT_CODE)
         } else {
             Messages.showInfoMessage(project, "Saved to ${file.absolutePath}.", "CLAUDE.md")

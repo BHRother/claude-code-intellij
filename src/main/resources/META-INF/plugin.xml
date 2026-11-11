@@ -90,12 +90,18 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.4.0</h3>
+    <ul>
+        <li><b>Compatibility: 2026.3 and future IDEs</b> — the plugin now installs on 2026.3 builds (IntelliJ IDEA, PhpStorm, PyCharm, WebStorm, …). The previous release capped compatibility at 2026.2, so updating the IDE reported <i>"Plugin incompatible with the new build"</i>; that upper limit is now gone, so future IDE updates no longer disable the plugin. 2026.3 also moved the version-control APIs into a separate bundled <b>Version Control</b> plugin; the plugin now declares that dependency so <b>Generate Commit Message</b> and the <b>git diff</b> links keep working there.</li>
+        <li><b>Fix: no more phantom "model fallback" warning on Bedrock / Vertex</b> — with <code>CLAUDE_CODE_USE_BEDROCK</code> (or Vertex) you select an inference-profile ID like <code>us.anthropic.claude-opus-5[1m]</code>, but the CLI reports back the plain model name (<code>claude-opus-5</code>). Those were compared as raw strings, so <i>every</i> turn looked like a rate-limit fallback and showed a warning banner. Model IDs are now normalized before comparing — the region prefix (<code>us.</code> / <code>eu.</code> / <code>apac.</code> / <code>global.</code>), the <code>anthropic.</code> vendor segment, a <code>[1m]</code> context-window suffix, and Bedrock's <code>-v1:0</code> version suffix are all ignored, so only a genuine model change warns.</li>
+        <li><b>Fix: "Default" model is no longer silently replaced</b> — after a turn, the chip and the per-session override were updated to whatever model answered <i>even when nothing had diverged</i>. On Bedrock that overwrote your inference-profile ID, and with <b>Default</b> selected it turned the CLI's own choice into an explicit <code>--model</code> on the next message. Default now stays Default (the model that answered is shown in the chip tooltip).</li>
+        <li><b>Internal: dropped deprecated API usage</b> — opening files from the chat (file links, "Open in editor" for CLAUDE.md, the git-diff fallback) no longer uses the deprecated <code>FileEditorManager.openFile(VirtualFile, boolean)</code>.</li>
+    </ul>
+
     <h3>1.3.0</h3>
     <ul>
         <li><b>Appearance settings — themes &amp; fonts</b> — a new <b>Appearance</b> section (Settings → Tools → Claude Code) lets you pick how the chat is colored: <b>Follow IDE theme</b> (default) matches the IDE's light/dark theme and blends in its editor colors, so a light IDE no longer shows a dark "terminal" chat; <b>Dark</b> and <b>Light</b> pin one palette regardless of the IDE (Dark is the original look). You can also set separate <b>font family and size</b> for the chat transcript and the input box.</li>
         <li><b>Live theme reload</b> — switching the IDE theme (in Follow-IDE mode) or changing the Appearance settings re-themes open chats and the welcome screen <i>in place</i>, no need to reopen them.</li>
-        <li><b>Fix: no more phantom "model fallback" warning on Bedrock / Vertex</b> — with <code>CLAUDE_CODE_USE_BEDROCK</code> (or Vertex) you select an inference-profile ID like <code>us.anthropic.claude-opus-5[1m]</code>, but the CLI reports back the plain model name (<code>claude-opus-5</code>). Those were compared as raw strings, so <i>every</i> turn looked like a rate-limit fallback and showed a warning banner. Model IDs are now normalized before comparing — the region prefix (<code>us.</code> / <code>eu.</code> / <code>apac.</code> / <code>global.</code>), the <code>anthropic.</code> vendor segment, a <code>[1m]</code> context-window suffix, and Bedrock's <code>-v1:0</code> version suffix are all ignored, so only a genuine model change warns.</li>
-        <li><b>Fix: "Default" model is no longer silently replaced</b> — after a turn, the chip and the per-session override were updated to whatever model answered <i>even when nothing had diverged</i>. On Bedrock that overwrote your inference-profile ID, and with <b>Default</b> selected it turned the CLI's own choice into an explicit <code>--model</code> on the next message. Default now stays Default (the model that answered is shown in the chip tooltip).</li>
     </ul>
 
     <h3>1.2.2</h3>
@@ -247,6 +253,15 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
+    <!-- VCS APIs (ChangeListManager, CommitMessageI, VcsDataKeys). Part of the
+         core platform up to 2026.2; extracted into the bundled "Version
+         Control" plugin (com.intellij.platform.vcs) in 2026.3. The alias
+         exists on every supported build; the optional plugin dependency
+         puts the 2026.3 VCS classes on our classloader (and the verifier's
+         classpath). On older builds that plugin id doesn't exist, so the
+         optional dependency is skipped and the classes come from the core. -->
+    <depends>com.intellij.modules.vcs</depends>
+    <depends optional="true" config-file="claude-vcs.xml">com.intellij.platform.vcs</depends>
     <!-- Optional: enables opening an interactive `claude` terminal for MCP
          OAuth. If the Terminal plugin is disabled, the MCP UI falls back to
          copyable instructions, so the rest of the plugin still loads. -->

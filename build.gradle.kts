@@ -13,9 +13,9 @@ group = "com.claudecode"
 // "Install Plugin from Disk" in IntelliJ never short-circuits on "same
 // version, treat as no-op" — that misbehaviour cost us a couple of debug
 // rounds. Pass `-Prelease` for the canonical release version.
-//   ./gradlew buildPlugin            → claude-code-intellij-1.3.0-dev.YYYYMMDDhhmmss.zip
-//   ./gradlew buildPlugin -Prelease  → claude-code-intellij-1.3.0.zip
-val baseVersion = "1.3.0"
+//   ./gradlew buildPlugin            → claude-code-intellij-1.4.0-dev.YYYYMMDDhhmmss.zip
+//   ./gradlew buildPlugin -Prelease  → claude-code-intellij-1.4.0.zip
+val baseVersion = "1.4.0"
 val isRelease = project.hasProperty("release")
 version = if (isRelease) {
     baseVersion
@@ -103,7 +103,11 @@ tasks.named("instrumentTestCode") {
 tasks {
     patchPluginXml {
         sinceBuild.set("241")
-        untilBuild.set("262.*")
+        // No upper bound: the plugin keeps installing on new IDE releases
+        // instead of needing a release per IDE version. Catch breakage early
+        // by adding each new IDE/EAP to `pluginVerification` below and
+        // running `./gradlew verifyPlugin`.
+        untilBuild.set(provider { null })
     }
 
     signPlugin {
@@ -114,5 +118,17 @@ tasks {
 
     publishPlugin {
         token.set(System.getenv("PUBLISH_TOKEN"))
+    }
+}
+
+// `./gradlew verifyPlugin`: check binary compatibility against the oldest
+// supported build (sinceBuild 241) and the newest IDE release. There's no
+// untilBuild, so bump the newest entry whenever a new IDE version / EAP ships.
+intellijPlatform {
+    pluginVerification {
+        ides {
+            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.3")
+            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.IntellijIdeaCommunity, "2024.1.7")
+        }
     }
 }
