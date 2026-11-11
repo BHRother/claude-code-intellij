@@ -478,9 +478,7 @@ class ClaudeSession(
                     if (line.isBlank()) return@forEachLine
 
                     // Strip ANSI escape codes that `script` may inject
-                    val cleaned = line.replace(Regex("\u001B\\[[^a-zA-Z]*[a-zA-Z]"), "")
-                        .replace(Regex("\\]\\d+;[^\u0007]*\u0007"), "") // OSC sequences
-                        .trim()
+                    val cleaned = com.claudecode.cli.TerminalText.strip(line).trim()
 
                     if (cleaned.isBlank()) return@forEachLine
 

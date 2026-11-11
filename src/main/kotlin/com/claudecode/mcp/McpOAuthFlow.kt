@@ -599,18 +599,10 @@ object McpOAuthFlow {
                 "paste this url", "visit the following", "manually open",
             )
 
-            // CSI (ESC [ … final), OSC (ESC ] … BEL/ST), then any stray ESC/BEL.
-            private val ANSI_CSI = Regex("\u001B\\[[0-9;?]*[ -/]*[@-~]")
-            private val ANSI_OSC = Regex("\u001B\\][^\u0007\u001B]*(?:\u0007|\u001B\\\\)")
-
             private fun now() = System.currentTimeMillis()
             private fun sleep(ms: Long) = Thread.sleep(ms)
 
-            private fun stripAnsi(s: String): String = s
-                .replace(ANSI_OSC, "")
-                .replace(ANSI_CSI, "")
-                .replace("\u001B", "")
-                .replace("\u0007", "")
+            private fun stripAnsi(s: String): String = com.claudecode.cli.TerminalText.strip(s)
 
             /** True if [frame] contains any of [subs] (whitespace- and case-insensitive). */
             private fun has(frame: String, vararg subs: String): Boolean {
